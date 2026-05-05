@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Онлайн-календарь дней рождений русских математиков</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            background: #f0f4f8;
+            padding: 24px 20px;
+            color: #1e2a3e;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+            padding: 24px 28px 36px;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #1e4a3b, #2c7a5e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .subhead {
+            color: #4a627a;
+            border-left: 4px solid #2c7a5e;
+            padding-left: 14px;
+            margin-bottom: 28px;
+            font-weight: 400;
+            font-size: 0.95rem;
+        }
+
+        .controls-panel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 30px;
+            background: #f8fafc;
+            padding: 12px 18px;
+            border-radius: 48px;
+            border: 1px solid #e2edf2;
+        }
+
+        .century-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .century-btn {
+            background: #eef2f6;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #2c3e4e;
+        }
+
+        .century-btn.active {
+            background: #2c7a5e;
+            color: white;
+            box-shadow: 0 2px 8px rgba(44, 122, 94, 0.3);
+        }
+
+        .century-btn:hover:not(.active) {
+            background: #dee6ed;
+            transform: scale(0.96);
+        }
+
+        .search-box {
+            background: white;
+            border-radius: 40px;
+            border: 1px solid #cbdde6;
+            padding: 6px 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-box input {
+            border: none;
+            padding: 8px 0;
+            font-size: 0.9rem;
+            width: 210px;
+            outline: none;
+            background: transparent;
+        }
+
+        .main-dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+
+        .calendar-section {
+            flex: 2;
+            min-width: 280px;
+        }
+
+        .upcoming-section {
+            flex: 1;
+            min-width: 240px;
+            background: #fefdf8;
+            border-radius: 28px;
+            padding: 18px 18px;
+            border: 1px solid #e9f0f3;
+            align-self: start;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .month-year {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #1e3a3c;
+        }
+
+        .nav-btn {
+            background: #eef2f6;
+            border: none;
+            font-size: 1.3rem;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: bold;
+            margin: 0 4px;
+        }
+
+        .nav-btn:hover {
+            background: #d0dfe8;
+            transform: scale(0.94);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            border-radius: 24px;
+        }
+
+        .weekday {
+            text-align: center;
+            font-weight: 600;
+            padding: 12px 6px;
+            background: #f1f6f9;
+            border-radius: 20px;
+            color: #2c5f6e;
+            font-size: 0.85rem;
+        }
+
+        .cal-day {
+            aspect-ratio: 1 / 1;
+            background: #ffffff;
+            border: 1px solid #e4edf2;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        .cal-day.birthday {
+            background: #dcfce7;
+            border-color: #2c7a5e;
+            color: #15503b;
+            font-weight: 600;
+            box-shadow: 0 0 0 1px #9ad4b6 inset;
+        }
+
+        .cal-day:hover {
+            background: #eef3fa;
+            transform: scale(0.97);
+        }
+
+        .birth-icon {
+            font-size: 0.7rem;
+            margin-top: 2px;
+        }
+
+        .mathematicians-panel {
+            margin-top: 24px;
+            border-top: 2px solid #e2edf2;
+            padding-top: 24px;
+        }
+
+        .section-title {
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .math-list {
+            max-height: 380px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 6px;
+        }
+
+        .math-card {
+            background: #fafeff;
+            border-radius: 20px;
+            border: 1px solid #e2edf2;
+            padding: 12px 16px;
+            transition: 0.1s;
+            cursor: pointer;
+        }
+
+        .math-card:hover {
+            background: #f2f9fc;
+            border-color: #9fc9bc;
+        }
+
+        .math-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #1e3a3c;
+        }
+
+        .math-date {
+            font-size: 0.75rem;
+            color: #5f7f9c;
+            margin-top: 4px;
+        }
+
+        .math-achieve {
+            font-size: 0.8rem;
+            color: #2d6a4f;
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        .upcoming-list {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .upcoming-item {
+            border-bottom: 1px dashed #caddf0;
+            padding-bottom: 8px;
+        }
+
+        .upcoming-name {
+            font-weight: 700;
+        }
+
+        .badge-days {
+            background: #e2f0ea;
+            border-radius: 30px;
+            padding: 2px 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 4px;
+            color: #2b6e4e;
+        }
+
+        .developers-footer {
+            margin-top: 36px;
+            padding-top: 20px;
+            border-top: 2px solid #e2edf2;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #2c5f6e;
+            background: #fefdf9;
+            border-radius: 28px;
+            padding: 18px 20px;
+        }
+
+        .developers-footer .institution {
+            font-weight: 700;
+            color: #1e4a3b;
+            font-size: 1rem;
+        }
+
+        .developers-footer .authors {
+            margin-top: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 28px;
+        }
+
+        .developers-footer .name {
+            background: #e9f3ef;
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 40px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 800px) {
+            .app-container { padding: 18px; }
+            .cal-day { font-size: 0.7rem; }
+            .weekday { font-size: 0.7rem; }
+            .controls-panel { flex-direction: column; align-items: stretch; border-radius: 28px; }
+            .search-box input { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <h1>📐 Онлайн-календарь дней рождений<br>русских математиков</h1>
+    <div class="subhead">История великих открытий — каждый день вдохновляет 📅</div>
+
+    <div class="controls-panel">
+        <div class="century-buttons" id="centuryFilterGroup">
+            <button data-century="all" class="century-btn active">Все века</button>
+            <button data-century="18" class="century-btn">XVIII век</button>
+            <button data-century="19" class="century-btn">XIX век</button>
+            <button data-century="20" class="century-btn">XX век</button>
+            <button data-century="21" class="century-btn">XXI век</button>
+        </div>
+        <div class="search-box">
+            <span>🔍</span>
+            <input type="text" id="searchInput" placeholder="Поиск по фамилии, имени...">
+        </div>
+    </div>
+
+    <div class="main-dashboard">
+        <div class="calendar-section">
+            <div class="calendar-header">
+                <div class="month-year" id="monthYearDisplay">Май 2025</div>
+                <div>
+                    <button class="nav-btn" id="prevMonthBtn">◀</button>
+                    <button class="nav-btn" id="nextMonthBtn">▶</button>
+                </div>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+        <div class="upcoming-section">
+            <div class="section-title" style="margin-top:0;">🎂 Ближайшие дни рождения</div>
+            <div id="upcomingBirthdaysList" class="upcoming-list">Загрузка...</div>
+        </div>
+    </div>
+
+    <div class="mathematicians-panel">
+        <div class="section-title">
+            <span>📜 Список русских математиков</span>
+            <span style="font-size:0.8rem; font-weight:normal;" id="listCounter">(40 человек)</span>
+        </div>
+        <div id="mathematiciansList" class="math-list"></div>
+    </div>
+
+    <div class="developers-footer">
+        <div class="institution">🏫 Улан-Удэнский колледж железнодорожного транспорта</div>
+        <div class="authors">
+            <span class="name">✍️ Ильин Денис</span>
+            <span class="name">✍️ Сенотрусов Вячеслав</span>
+        </div>
+        <div class="specialty" style="font-size:0.8rem; margin-top:8px;">📚 студенты 1 курса | Специальность: Электроснабжение</div>
+        <div style="font-size:0.7rem; margin-top:10px;">Проект: "Онлайн-календарь дней рождений русских математиков"</div>
+    </div>
+</div>
+
+<script>
+    // ==============================================================
+    // ПОЛНЫЙ СПИСОК ВСЕХ 40 МАТЕМАТИКОВ (согласно главе 2.1 документа)
+    // ==============================================================
+    const mathematiciansData = [
+        // XVIII век (6 человек)
+        { id:1, shortName:"Л. Эйлер", fullName:"Леонард Эйлер", birthDate:"1707-04-15", century:18, achievement:"Основатель петербургской мат. школы, более 800 работ" },
+        { id:2, shortName:"М.В. Ломоносов", fullName:"Михаил Васильевич Ломоносов", birthDate:"1711-11-19", century:18, achievement:"Основатель МГУ, труды по физике и математике" },
+        { id:3, shortName:"С.К. Котельников", fullName:"Степан Кириллович Котельников", birthDate:"1723-11-08", century:18, achievement:"Первый профессор чистой математики в России" },
+        { id:4, shortName:"С.Я. Румовский", fullName:"Степан Яковлевич Румовский", birthDate:"1734-11-09", century:18, achievement:"Астрономия, геодезия, член Академии наук" },
+        { id:5, shortName:"Н.И. Фусс", fullName:"Николай Иванович Фусс", birthDate:"1755-01-29", century:18, achievement:"Ученик Эйлера, работы по геометрии" },
+        { id:6, shortName:"Т.Ф. Осиповский", fullName:"Тимофей Фёдорович Осиповский", birthDate:"1766-02-02", century:18, achievement:"Математик и философ, автор учебников" },
+        // XIX век (12 человек)
+        { id:7, shortName:"Н.И. Лобачевский", fullName:"Николай Иванович Лобачевский", birthDate:"1792-12-01", century:19, achievement:"Создатель неевклидовой геометрии" },
+        { id:8, shortName:"М.В. Остроградский", fullName:"Михаил Васильевич Остроградский", birthDate:"1801-09-24", century:19, achievement:"Формула Остроградского, матфизика" },
+        { id:9, shortName:"В.Я. Буняковский", fullName:"Виктор Яковлевич Буняковский", birthDate:"1804-12-16", century:19, achievement:"Неравенство Буняковского, теория чисел" },
+        { id:10, shortName:"П.Л. Чебышёв", fullName:"Пафнутий Львович Чебышёв", birthDate:"1821-05-26", century:19, achievement:"Основатель петербургской школы, теория приближений" },
+        { id:11, shortName:"А.А. Марков (ст.)", fullName:"Андрей Андреевич Марков (старший)", birthDate:"1856-06-14", century:19, achievement:"Цепи Маркова, теория вероятностей" },
+        { id:12, shortName:"А.М. Ляпунов", fullName:"Александр Михайлович Ляпунов", birthDate:"1857-06-06", century:19, achievement:"Теория устойчивости движения" },
+        { id:13, shortName:"С.В. Ковалевская", fullName:"Софья Васильевна Ковалевская", birthDate:"1850-01-15", century:19, achievement:"Первая женщина-профессор математики, премия Бордена" },
+        { id:14, shortName:"Е.И. Золотарёв", fullName:"Егор Иванович Золотарёв", birthDate:"1847-12-31", century:19, achievement:"Теория алгебраических чисел" },
+        { id:15, shortName:"Ф.А. Слудский", fullName:"Фёдор Алексеевич Слудский", birthDate:"1841-01-13", century:19, achievement:"Механика, математический анализ" },
+        { id:16, shortName:"Д.М. Синцов", fullName:"Дмитрий Матвеевич Синцов", birthDate:"1867-11-23", century:19, achievement:"Дифференциальная геометрия" },
+        { id:17, shortName:"А.Н. Коркин", fullName:"Александр Николаевич Коркин", birthDate:"1837-03-01", century:19, achievement:"Теория определителей, алгебра" },
+        { id:18, shortName:"В.П. Ермаков", fullName:"Василий Петрович Ермаков", birthDate:"1845-04-01", century:19, achievement:"Дифференциальные уравнения" },
+        // XX век (16 человек)
+        { id:19, shortName:"А.Н. Колмогоров", fullName:"Андрей Николаевич Колмогоров", birthDate:"1903-04-25", century:20, achievement:"Аксиоматика теории вероятностей" },
+        { id:20, shortName:"И.М. Гельфанд", fullName:"Израиль Моисеевич Гельфанд", birthDate:"1913-09-07", century:20, achievement:"Функциональный анализ, теория представлений" },
+        { id:21, shortName:"С.Л. Соболев", fullName:"Сергей Львович Соболев", birthDate:"1908-10-06", century:20, achievement:"Обобщённые функции, матфизика" },
+        { id:22, shortName:"Л.С. Понтрягин", fullName:"Лев Семёнович Понтрягин", birthDate:"1908-08-21", century:20, achievement:"Теория оптимального управления, топология" },
+        { id:23, shortName:"П.С. Александров", fullName:"Павел Сергеевич Александров", birthDate:"1896-05-07", century:20, achievement:"Топология, компактные пространства" },
+        { id:24, shortName:"В.И. Арнольд", fullName:"Владимир Игоревич Арнольд", birthDate:"1937-06-12", century:20, achievement:"Решение 13-й проблемы Гильберта" },
+        { id:25, shortName:"Я.Б. Зельдович", fullName:"Яков Борисович Зельдович", birthDate:"1914-03-08", century:20, achievement:"Математическая физика, космология" },
+        { id:26, shortName:"Ю.В. Линник", fullName:"Юрий Владимирович Линник", birthDate:"1915-01-08", century:20, achievement:"Теория чисел, статистика" },
+        { id:27, shortName:"И.Г. Петровский", fullName:"Иван Георгиевич Петровский", birthDate:"1901-01-18", century:20, achievement:"Уравнения в частных производных" },
+        { id:28, shortName:"С.П. Новиков", fullName:"Сергей Петрович Новиков", birthDate:"1938-03-20", century:20, achievement:"Топология, теория сигнатур" },
+        { id:29, shortName:"В.А. Стеклов", fullName:"Владимир Андреевич Стеклов", birthDate:"1864-01-09", century:20, achievement:"Основатель Математического института РАН" },
+        { id:30, shortName:"Н.Н. Боголюбов", fullName:"Николай Николаевич Боголюбов", birthDate:"1909-08-21", century:20, achievement:"Квантовая статистика, неклассическая механика" },
+        { id:31, shortName:"А.А. Марков (мл.)", fullName:"Андрей Андреевич Марков (младший)", birthDate:"1903-09-22", century:20, achievement:"Конструктивная математика" },
+        { id:32, shortName:"Д.К. Фаддеев", fullName:"Дмитрий Константинович Фаддеев", birthDate:"1907-06-30", century:20, achievement:"Алгебра, теория чисел" },
+        { id:33, shortName:"А.И. Мальцев", fullName:"Анатолий Иванович Мальцев", birthDate:"1909-11-27", century:20, achievement:"Алгебраическая логика" },
+        { id:34, shortName:"Ю.И. Манин", fullName:"Юрий Иванович Манин", birthDate:"1937-02-16", century:20, achievement:"Алгебра, квантовые группы" },
+        // XXI век (6 человек)
+        { id:35, shortName:"Г.Я. Перельман", fullName:"Григорий Яковлевич Перельман", birthDate:"1966-06-13", century:21, achievement:"Доказательство гипотезы Пуанкаре" },
+        { id:36, shortName:"С.К. Смирнов", fullName:"Станислав Константинович Смирнов", birthDate:"1970-09-03", century:21, achievement:"Филдсовская премия (2010), перколяция" },
+        { id:37, shortName:"А.Ю. Окуньков", fullName:"Андрей Юрьевич Окуньков", birthDate:"1969-07-26", century:21, achievement:"Филдсовская премия, теория вероятностей" },
+        { id:38, shortName:"М.Л. Концевич", fullName:"Максим Львович Концевич", birthDate:"1964-08-25", century:21, achievement:"Филдсовская премия, алгебраическая геометрия" },
+        { id:39, shortName:"В.В. Воеводский", fullName:"Владимир Александрович Воеводский", birthDate:"1966-06-04", century:21, achievement:"Гомотопическая теория, Филдсовская премия" },
+        { id:40, shortName:"Е.С. Голод", fullName:"Евгений Соломонович Голод", birthDate:"1935-09-21", century:21, achievement:"Работы по алгебрам Ли, вклад в XX-XXI вв." }
+    ];
+
+    // --- СОСТОЯНИЕ ПРИЛОЖЕНИЯ ---
+    let currentDate = new Date();
+    let activeCentury = "all";
+    let searchQuery = "";
+
+    function getFilteredMathematicians() {
+        let filtered = [...mathematiciansData];
+        if (activeCentury !== "all") {
+            const centuryNum = parseInt(activeCentury);
+            filtered = filtered.filter(m => m.century === centuryNum);
+        }
+        if (searchQuery.trim() !== "") {
+            const q = searchQuery.trim().toLowerCase();
+            filtered = filtered.filter(m => 
+                m.shortName.toLowerCase().includes(q) || 
+                m.fullName.toLowerCase().includes(q)
+            );
+        }
+        return filtered;
+    }
+
+    function getBirthdayMap(filteredList) {
+        const map = new Map();
+        filteredList.forEach(math => {
+            const [year, month, day] = math.birthDate.split("-");
+            const key = `${month}-${day}`;
+            if (!map.has(key)) map.set(key, []);
+            map.get(key).push(math);
+        });
+        return map;
+    }
+
+    function isBirthdayDate(month, day, birthdayMap) {
+        const key = `${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        return birthdayMap.has(key);
+    }
+
+    function renderCalendar() {
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+        const firstDay = new Date(year, month, 1);
+        let startWeekday = firstDay.getDay();
+        let startOffset = startWeekday === 0 ? 6 : startWeekday - 1;
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        
+        const filtered = getFilteredMathematicians();
+        const birthdayMap = getBirthdayMap(filtered);
+        
+        let gridHtml = `
+            <div class="weekday">Пн</div><div class="weekday">Вт</div><div class="weekday">Ср</div>
+            <div class="weekday">Чт</div><div class="weekday">Пт</div><div class="weekday">Сб</div><div class="weekday">Вс</div>
+        `;
+        
+        let dayCounter = 1;
+        for (let i = 0; i < 42; i++) {
+            if (i < startOffset || dayCounter > daysInMonth) {
+                gridHtml += `<div class="cal-day"></div>`;
+                continue;
+            }
+            const currentDay = dayCounter;
+            const isBirth = isBirthdayDate(month+1, currentDay, birthdayMap);
+            const birthdayPeople = isBirth ? (birthdayMap.get(`${String(month+1).padStart(2,'0')}-${String(currentDay).padStart(2,'0')}`) || []) : [];
+            const titleText = isBirth ? birthdayPeople.map(m => `${m.shortName} — ${m.achievement}`).join('\n') : '';
+            
+            gridHtml += `
+                <div class="cal-day ${isBirth ? 'birthday' : ''}" data-day="${currentDay}" data-month="${month+1}" data-year="${year}" title="${titleText.replace(/"/g, '&quot;')}">
+                    <div class="day-number">${currentDay}</div>
+                    ${isBirth ? '<div class="birth-icon">🎂</div>' : ''}
+                </div>
+            `;
+            dayCounter++;
+        }
+        document.getElementById("calendarGrid").innerHTML = gridHtml;
+        const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+        document.getElementById("monthYearDisplay").innerHTML = `${monthNames[month]} ${year}`;
+        
+        // клик по ячейке
+        document.querySelectorAll('.cal-day[data-day]').forEach(el => {
+            el.addEventListener('click', () => {
+                const day = parseInt(el.dataset.day);
+                const mon = parseInt(el.dataset.month);
+                const filteredNow = getFilteredMathematicians();
+                const bmap = getBirthdayMap(filteredNow);
+                const key = `${String(mon).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+                const list = bmap.get(key) || [];
+                if (list.length) {
+                    alert(`🎉 День рождения:\n${list.map(m => `${m.fullName} (${m.birthDate.slice(5)}) — ${m.achievement}`).join('\n\n')}`);
+                }
+            });
+        });
+    }
+    
+    function renderMathematiciansList() {
+        const filtered = getFilteredMathematicians();
+        const container = document.getElementById("mathematiciansList");
+        if (!filtered.length) {
+            container.innerHTML = `<div style="padding:20px;text-align:center;">✨ Математики не найдены ✨</div>`;
+            document.getElementById("listCounter").innerText = `(0 человек)`;
+            return;
+        }
+        let html = "";
+        filtered.forEach(math => {
+            const birthFormatted = math.birthDate.split("-").reverse().join(".");
+            html += `
+                <div class="math-card">
+                    <div class="math-name">${math.shortName} (${math.fullName})</div>
+                    <div class="math-date">📅 ${birthFormatted} • ${math.century} век</div>
+                    <div class="math-achieve">🏆 ${math.achievement}</div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+        document.getElementById("listCounter").innerText = `(${filtered.length} человек)`;
+    }
+    
+    function renderUpcomingBirthdays() {
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        const filtered = getFilteredMathematicians();
+        const upcoming = [];
+        for (let math of filtered) {
+            const [year, monthStr, dayStr] = math.birthDate.split("-");
+            const month = parseInt(monthStr) - 1;
+            const day = parseInt(dayStr);
+            let nextDate = new Date(today.getFullYear(), month, day);
+            if (nextDate < today) {
+                nextDate = new Date(today.getFullYear() + 1, month, day);
+            }
+            const diff = Math.ceil((nextDate - today) / (1000*3600*24));
+            upcoming.push({ math, diff, nextDate });
+        }
+        upcoming.sort((a,b) => a.diff - b.diff);
+        const top5 = upcoming.slice(0,5);
+        const container = document.getElementById("upcomingBirthdaysList");
+        if (!top5.length) {
+            container.innerHTML = "<div>Нет предстоящих</div>";
+            return;
+        }
+        let html = "";
+        top5.forEach(item => {
+            const dateShort = `${item.nextDate.getDate().toString().padStart(2,'0')}.${(item.nextDate.getMonth()+1).toString().padStart(2,'0')}`;
+            const badge = item.diff === 0 ? "🎉 Сегодня!" : `через ${item.diff} дн.`;
+            html += `
+                <div class="upcoming-item">
+                    <div class="upcoming-name">${item.math.shortName}</div>
+                    <div class="upcoming-date">${dateShort}</div>
+                    <div class="badge-days">${badge}</div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+    
+    function refreshAll() {
+        renderCalendar();
+        renderMathematiciansList();
+        renderUpcomingBirthdays();
+        document.querySelectorAll('.century-btn').forEach(btn => {
+            const val = btn.getAttribute('data-century');
+            if ((val === activeCentury) || (val === "all" && activeCentury === "all")) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+    }
+    
+    function changeMonth(delta) {
+        const newDate = new Date(currentDate);
+        newDate.setMonth(currentDate.getMonth() + delta);
+        currentDate = newDate;
+        refreshAll();
+    }
+    
+    // обработчики
+    document.getElementById("prevMonthBtn").addEventListener("click", () => changeMonth(-1));
+    document.getElementById("nextMonthBtn").addEventListener("click", () => changeMonth(1));
+    document.querySelectorAll(".century-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            activeCentury = btn.getAttribute("data-century");
+            refreshAll();
+        });
+    });
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        refreshAll();
+    });
+    
+    refreshAll();
+</script>
+</body>
+</html>
